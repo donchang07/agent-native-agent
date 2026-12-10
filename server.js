@@ -23,6 +23,7 @@ if (!/utf-?8/i.test(process.env.LC_ALL || process.env.LC_CTYPE || process.env.LA
 const fs = require('node:fs');
 const core = require('./channel-core.js');
 const { createDashboardApi } = require('./dashboard-api.js');
+const { createAuth } = require('./admin-auth.js');
 
 const ROOT = __dirname;
 const env = process.env;
@@ -34,6 +35,8 @@ const SOCKET = env.TMUX_SOCKET || '';                 // default tmux socket (si
 const TARGET = core.resolveTarget(ROOT, env);
 const DATA_DIR = env.ANA_DATA_DIR || path.join(ROOT, '.ana'); // runtime state (git-ignored)
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
+// 관리자 로그인: DATA_DIR/admin.json이 있으면 켜진다("/" = 공개 랜딩, "/admin" 이하 전부 로그인). ANA_AUTH=0이면 끈다(테스트)
+const auth = env.ANA_TEST ? null : createAuth({ ROOT, DATA_DIR, enabled: env.ANA_AUTH !== '0' && fs.existsSync(path.join(DATA_DIR, 'admin.json')) });
 
 const apiOpts = {
   ROOT,
@@ -59,7 +62,7 @@ const apiOpts = {
   TMUX_SOCKET: SOCKET,                                 // 대화 기록(agent-log.js)이 팬 경로를 물을 때 같은 tmux 소켓을 쓴다
   // 신원은 앞단(리버스 프록시·SSO 게이트웨이)이 헤더로 실어 줄 때만 잡힌다. 미지정이면 단일 사용자.
   IDENTITY_HEADER: env.ANA_IDENTITY_HEADER || '',
-  LOGOUT_URL: env.ANA_LOGOUT_URL || '',
+  LOGOUT_URL: env.ANA_LOGOUT_URL || (auth && auth.enabled ? '/logout' : ''),
 };
 const opts = {
   ROOT, PORT, BIND, SESSION, SOCKET, TARGET, ANA_NAME,
@@ -97,10 +100,19 @@ if (env.ANA_TEST) {
     TARGETS_FILE: env.TARGETS_FILE || path.join(DATA_DIR, 'targets.json'),  // 사람별 최근 코딩 에이전트 세션
   });
   api.bootstrap(app.ch.feed);
+  // 문지기를 채널 서버의 요청 처리기 앞에 끼운다(channel-core.js는 그대로)
+  const inner = app.server.listeners('request');
+  app.server.removeAllListeners('request');
+  app.server.on('request', async (req, res) => {
+    try { if (await auth.handle(req, res)) return; }
+    catch (e) { console.error('[ana] auth:', e && e.message); if (!res.headersSent) { res.writeHead(500, { 'content-type': 'application/json' }); res.end('{"error":"internal"}'); } return; }
+    for (const f of inner) f.call(app.server, req, res);
+  });
   app.listen(() => {
     const host = BIND === '0.0.0.0' ? 'localhost' : BIND;
     console.log(`\nANA → http://${host}:${PORT}   (ana: ${ANA_NAME}, tmux target: ${TARGET})`);
     console.log(`Run your agent in tmux first:  tmux new -s ${SESSION}   then inside it:  claude`);
-    if (BIND === '0.0.0.0') console.error('[ana] warning: 0.0.0.0 bind — trusted network only (no auth).');
+    if (BIND === '0.0.0.0' && !auth.enabled) console.error('[ana] warning: 0.0.0.0 bind — trusted network only (no auth).');
+    console.log(auth.enabled ? `[ana] admin sign-in on — public landing at /, admin at /admin` : '[ana] admin sign-in off (no .ana/admin.json)');
   });
 }

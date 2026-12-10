@@ -188,6 +188,81 @@ function createDashboardApi(core, opts) {
   // 업무 항목(work-graph.json)·지식(knowledge.json)·문서를 한 그래프로 — NodeRel 색인(graph-index.sqlite), 원천이 바뀌면 다음 읽기에 다시 만든다.
   const graph = relgraph.createGraph({ loadData, dataFileOf, loadKnowledge: () => loadKnowledge(), loadDocs: () => loadDocs() });
 
+  // ---- LMS: 업무 종류마다 받는 필드와 상한(숫자 = 문자열 길이, 함수 = 변환) ----
+  const oneOf = (vals, d) => (v) => (vals.includes(v) ? v : d);
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0; };
+  const LMS_FIELDS = {
+    applicants: { name: 80, company: 80, title: 80, email: 200, phone: 40, inquiry: 4000, note: 4000, cohort: 40, campaign: 80,
+      stage: oneOf(['inquiry', 'applied', 'paid', 'cancelled'], 'inquiry'), amount: num, paidAt: 40 },
+    payments: { applicant: 80, amount: num, orderId: 120, paymentKey: 200, method: 40, status: oneOf(['pending', 'done', 'cancelled', 'refunded'], 'pending'), at: 40 },
+    sessions: { title: 200, cohort: 40, content: 4000, practice: 4000, date: 20, time: 40, zoomUrl: 500, summary: 20000, summaryStatus: oneOf(['none', 'draft', 'approved'], 'none') },
+    questions: { session: 80, applicant: 80, text: 4000, answer: 8000, status: oneOf(['open', 'answered'], 'open') },
+    campaigns: { subject: 200, body: 50000, audience: oneOf(['all', 'unpaid', 'students'], 'all'), status: oneOf(['draft', 'approved'], 'draft'), applied: num },
+  };
+  const MAILING_FILE = path.join(path.dirname(DATA_FILE), 'mailing-list.json');
+  const VIDEO_DIR = opts.VIDEO_DIR || path.join(path.dirname(DATA_FILE), 'videos');
+  const MAX_VIDEO = 20 * 1024 * 1024 * 1024;   // 3시간 Zoom 녹화도 들어가게
+  const loadMailing = () => { const m = readJsonStrict(MAILING_FILE, () => ({ emails: [] })); if (!Array.isArray(m.emails)) m.emails = []; return m; };
+  const saveMailing = (m) => writeJsonAtomic(MAILING_FILE, m);
+
+  // ---- 메일 발송(Resend) — 키는 .ana/secrets.json에만(화면에 다시 보이지 않는다), 보내기는 승인된 캠페인·요약만 ----
+  const SECRETS_FILE = path.join(path.dirname(DATA_FILE), 'secrets.json');
+  const RESEND_BASE = process.env.RESEND_BASE || 'https://api.resend.com';
+  const loadSecrets = () => { try { return JSON.parse(require('node:fs').readFileSync(SECRETS_FILE, 'utf8')) || {}; } catch { return {}; } };
+  const saveSecrets = (x) => { writeJsonAtomic(SECRETS_FILE, x); try { require('node:fs').chmodSync(SECRETS_FILE, 0o600); } catch {} };
+  const mailCfg = () => { const x = loadSecrets(), r = x.resend || {}; return { apiKey: process.env.RESEND_API_KEY || r.apiKey || '', from: r.from || '', replyTo: r.replyTo || '', footer: r.footer || '', adPrefix: r.adPrefix !== false }; };
+  const escHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mailHtml = (body, footer) => `<div style="font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.7;color:#191F28;max-width:640px">${escHtml(body).replace(/\n/g, '<br>')}${footer ? `<hr style="border:0;border-top:1px solid #E5E8EB;margin:28px 0 12px"><div style="font-size:12px;color:#6B7684">${escHtml(footer).replace(/\n/g, '<br>')}</div>` : ''}</div>`;
+  async function resendBatch(cfg, mails, key) {
+    const r = await fetch(`${RESEND_BASE}/emails/batch`, { method: 'POST', headers: { authorization: `Bearer ${cfg.apiKey}`, 'content-type': 'application/json', ...(key ? { 'idempotency-key': key } : {}) }, body: JSON.stringify(mails) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || j.error || `Resend ${r.status}`); e.status = r.status; throw e; }
+    return j;
+  }
+  // 받는 사람: 캠페인 대상(메일 목록 전체 · 미결제 신청자 · 수강생) 또는 회차 요약(결제 완료 수강생)
+  function recipientsOf(s, what, x) {
+    const ok = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || ''));
+    const unsub = new Set(loadMailing().emails.filter((m) => m.unsub).map((m) => m.email));
+    const people = (st) => s.applicants.filter((a) => st.includes(a.stage) && ok(a.email)).map((a) => ({ email: a.email.trim().toLowerCase(), name: a.name || '' }));
+    let list;
+    if (what === 'summary') list = people(['paid']);
+    else if (x.audience === 'unpaid') list = people(['inquiry', 'applied']);
+    else if (x.audience === 'students') list = people(['paid']);
+    else list = loadMailing().emails.map((m) => ({ email: m.email, name: m.name || '' }));
+    const seen = new Set();
+    return list.filter((r) => ok(r.email) && !seen.has(r.email) && seen.add(r.email) && (what === 'summary' || !unsub.has(r.email)));
+  }
+  const sendJobs = new Map();   // 항목 id → 진행 중인 발송(한 번에 하나)
+  async function runSend(what, id, by, broadcast) {
+    const list = what === 'summary' ? 'sessions' : 'campaigns';
+    const patch = (f) => { const s = loadData(), x = s[list].find((y) => y.id === id); if (!x) return null; Object.assign(x, f); s.version = (s.version || 1) + 1; saveData(s); broadcast({ kind: 'data', version: s.version }); return x; };
+    try {
+      const cfg = mailCfg(), s = loadData(), x = s[list].find((y) => y.id === id);
+      const to = recipientsOf(s, what, x);
+      const subject = what === 'summary' ? `[CEO 바이브코딩] ${x.no}회차 요약${x.title ? ` · ${x.title}` : ''}` : `${cfg.adPrefix && !/^\(광고\)/.test(x.subject) ? '(광고) ' : ''}${x.subject}`;
+      const body = what === 'summary' ? x.summary : x.body;
+      const footer = what === 'summary' ? cfg.footer : [cfg.footer, '더 이상 받지 않으려면 이 메일에 "수신거부"라고 회신해 주세요.'].filter(Boolean).join('\n');
+      let done = Number(x.sendCursor || 0), failed = Number(x.failed || 0);   // 끊겼다 다시 보내면 이어서
+      patch({ sending: true, sendTotal: to.length, sendError: '' });
+      for (let i = done; i < to.length; i += 100) {
+        const chunk = to.slice(i, i + 100).map((r) => ({ from: cfg.from, to: [r.email], subject, html: mailHtml(body, footer), text: `${body}${footer ? `\n\n—\n${footer}` : ''}`,
+          ...(cfg.replyTo ? { reply_to: cfg.replyTo } : {}), ...(what === 'campaign' && cfg.replyTo ? { headers: { 'List-Unsubscribe': `<mailto:${cfg.replyTo}?subject=unsubscribe>` } } : {}) }));
+        let tries = 0;
+        for (;;) {
+          try { await resendBatch(cfg, chunk, `${id}-${i}`); break; }
+          catch (e) { if ((e.status === 429 || e.status >= 500) && tries++ < 4) { await new Promise((r) => setTimeout(r, 1500 * tries)); continue; } if (e.status >= 400 && e.status < 500 && e.status !== 429) throw e; failed += chunk.length; break; }
+        }
+        done = Math.min(i + 100, to.length);
+        patch({ sendCursor: done, sent: done - failed, failed });
+        await new Promise((r) => setTimeout(r, 600));   // Resend 기본 속도 제한(초당 2회) 안쪽
+      }
+      patch(what === 'summary' ? { sending: false, summaryStatus: 'sent', sentAt: new Date().toISOString() } : { sending: false, status: 'sent', sentAt: new Date().toISOString() });
+      audit(by, `lms.send.${what}`, `${id} ${done - failed}/${to.length}`);
+    } catch (e) {
+      patch({ sending: false, sendError: String(e.message || e).slice(0, 300) });
+    } finally { sendJobs.delete(id); }
+  }
+
   function loadProposals() {
     const s = readJsonStrict(PROPOSALS_FILE, () => ({ proposals: [] }));
     if (!s || typeof s !== 'object' || !Array.isArray(s.proposals)) return { proposals: [] };
@@ -641,6 +716,195 @@ function createDashboardApi(core, opts) {
       broadcast({ kind: 'data', version: s.version });
       return sendJson(res, 200, { ok: true, version: s.version }), true;
     }
+    // ---- LMS (CEO 바이브코딩 과정) ----
+    // 신청자·결제·회차·질문·캠페인은 work-graph.json의 배열(work-ontology.js에 선언), 홍보 메일 목록(약 7,000개)은 그래프 밖 mailing-list.json에
+    if (p === '/api/lms' && req.method === 'GET') {
+      let s; try { s = loadData(); } catch (e) { return sendJson(res, 500, { error: 'state file corrupt', detail: e.message }), true; }
+      const m = loadMailing();
+      const out = { version: s.version, mailing: { total: m.emails.length, unsubscribed: m.emails.filter((x) => x.unsub).length } };
+      for (const k of Object.keys(LMS_FIELDS)) out[k] = s[k] || [];
+      return sendJson(res, 200, out), true;
+    }
+    // {kind, action:'add'|'update'|'remove', id?, ...fields} — 강사가 화면에서 직접 고치는 길(에이전트의 변경은 /api/agent diff로 승인받는다)
+    if (p === '/api/lms' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const fields = LMS_FIELDS[body.kind];
+      if (!fields) return sendJson(res, 400, { error: `kind must be one of ${Object.keys(LMS_FIELDS).join(', ')}` }), true;
+      let s; try { s = loadData(); } catch (e) { return sendJson(res, 500, { error: 'state file corrupt', detail: e.message }), true; }
+      const list = s[body.kind];
+      const set = (x) => { for (const [k, max] of Object.entries(fields)) if (k in body) x[k] = typeof max === 'number' ? clip(body[k], max) : max(body[k]); x.updatedAt = new Date().toISOString(); };
+      let x;
+      if (body.action === 'add') {
+        if (body.kind === 'sessions') return sendJson(res, 400, { error: 'use /api/lms/sessions/init' }), true;
+        x = { id: newId(body.kind[0]), createdAt: new Date().toISOString(), by: actor(req) }; set(x); list.push(x);
+      } else if (body.action === 'update') {
+        x = list.find((y) => y.id === body.id); if (!x) return sendJson(res, 404, { error: 'not found' }), true;
+        if (x.sending) return sendJson(res, 409, { error: '보내는 중에는 고칠 수 없어요' }), true;
+        // 승인한 뒤 내용이 바뀌면 다시 초안 — 승인한 그대로만 나간다
+        const stKey = body.kind === 'sessions' ? 'summaryStatus' : body.kind === 'campaigns' ? 'status' : '';
+        const content = body.kind === 'sessions' ? ['summary'] : ['subject', 'body'];
+        const edited = stKey && x[stKey] === 'approved' && !(stKey in body) && content.some((k) => k in body && String(body[k]) !== String(x[k] || ''));
+        if (stKey && x[stKey] === 'sent' && stKey in body) return sendJson(res, 409, { error: '이미 보낸 것은 상태를 바꿀 수 없어요' }), true;
+        set(x); if (edited) x[stKey] = 'draft';
+      } else if (body.action === 'remove') {
+        const n = list.length; s[body.kind] = list.filter((y) => y.id !== body.id); if (s[body.kind].length === n) return sendJson(res, 404, { error: 'not found' }), true;
+      } else return sendJson(res, 400, { error: 'action must be add, update or remove' }), true;
+      s.version = (s.version || 1) + 1; saveData(s);
+      audit(actor(req), `lms.${body.kind}.${body.action}`, String((x && x.id) || body.id));
+      broadcast({ kind: 'data', version: s.version });
+      return sendJson(res, 200, { ok: true, version: s.version, item: x || null }), true;
+    }
+    // 발송 설정 — 키는 받기만 하고 돌려주지 않는다(설정됐는지만)
+    if (p === '/api/lms/mail-settings' && req.method === 'GET') {
+      const c = mailCfg();
+      return sendJson(res, 200, { hasKey: !!c.apiKey, keyFromEnv: !!process.env.RESEND_API_KEY, keyHint: c.apiKey ? `${c.apiKey.slice(0, 5)}…${c.apiKey.slice(-4)}` : '', from: c.from, replyTo: c.replyTo, footer: c.footer, adPrefix: c.adPrefix }), true;
+    }
+    if (p === '/api/lms/mail-settings' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const x = loadSecrets(), r = (x.resend ||= {});
+      if (typeof body.apiKey === 'string' && body.apiKey.trim()) { if (!/^re_[\w-]{10,200}$/.test(body.apiKey.trim())) return sendJson(res, 400, { error: 'Resend API 키는 re_로 시작해요' }), true; r.apiKey = body.apiKey.trim(); }
+      if (body.from !== undefined) r.from = clip(body.from, 200).trim();
+      if (body.replyTo !== undefined) r.replyTo = clip(body.replyTo, 200).trim();
+      if (body.footer !== undefined) r.footer = clip(body.footer, 2000);
+      if (body.adPrefix !== undefined) r.adPrefix = !!body.adPrefix;
+      saveSecrets(x); audit(actor(req), 'lms.mail.settings', body.apiKey ? 'key' : 'fields');
+      return sendJson(res, 200, { ok: true }), true;
+    }
+    // 테스트 메일 한 통 — {to}
+    if (p === '/api/lms/mail-test' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const c = mailCfg(), to = String(body.to || '').trim();
+      if (!c.apiKey || !c.from) return sendJson(res, 400, { error: 'API 키와 보내는 주소를 먼저 넣어 주세요' }), true;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return sendJson(res, 400, { error: '받을 주소를 확인해 주세요' }), true;
+      let subject = '[테스트] CEO 바이브코딩 LMS 메일 발송 확인', text = 'Resend 연결이 잘 됐어요. 이 메일이 보이면 발송 준비가 끝난 거예요.';
+      if (body.campaign) { const x = loadData().campaigns.find((y) => y.id === body.campaign); if (x) { subject = `[테스트] ${c.adPrefix && !/^\(광고\)/.test(x.subject) ? '(광고) ' : ''}${x.subject}`; text = x.body || text; } }
+      try { await resendBatch(c, [{ from: c.from, to: [to], subject, html: mailHtml(text, c.footer), text, ...(c.replyTo ? { reply_to: c.replyTo } : {}) }]); }
+      catch (e) { return sendJson(res, 502, { error: `Resend: ${e.message}` }), true; }
+      return sendJson(res, 200, { ok: true }), true;
+    }
+    // 받는 사람 수 미리보기 — ?what=campaign|summary&id=
+    if (p === '/api/lms/recipients' && req.method === 'GET') {
+      const what = url.searchParams.get('what') === 'summary' ? 'summary' : 'campaign', s = loadData();
+      const x = s[what === 'summary' ? 'sessions' : 'campaigns'].find((y) => y.id === url.searchParams.get('id'));
+      if (!x) return sendJson(res, 404, { error: 'not found' }), true;
+      const r = recipientsOf(s, what, x);
+      return sendJson(res, 200, { count: r.length, sample: r.slice(0, 5).map((y) => y.email) }), true;
+    }
+    // 실제 발송 — 승인된 것만, 받는 사람 수를 확인한 뒤(confirmCount가 지금 수와 같아야)
+    if (p === '/api/lms/send' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const what = body.what === 'summary' ? 'summary' : 'campaign', s = loadData();
+      const x = s[what === 'summary' ? 'sessions' : 'campaigns'].find((y) => y.id === body.id);
+      if (!x) return sendJson(res, 404, { error: 'not found' }), true;
+      if ((what === 'summary' ? x.summaryStatus : x.status) !== 'approved') return sendJson(res, 409, { error: '승인된 것만 보낼 수 있어요' }), true;
+      if (sendJobs.has(x.id)) return sendJson(res, 409, { error: '이미 보내는 중이에요' }), true;
+      const c = mailCfg(); if (!c.apiKey || !c.from) return sendJson(res, 400, { error: '발송 설정(API 키, 보내는 주소)을 먼저 해 주세요' }), true;
+      const n = recipientsOf(s, what, x).length;
+      if (!n) return sendJson(res, 400, { error: '받을 사람이 없어요' }), true;
+      if (Number(body.confirmCount) !== n) return sendJson(res, 409, { error: `받는 사람이 ${n}명으로 바뀌었어요. 다시 확인해 주세요`, count: n }), true;
+      sendJobs.set(x.id, runSend(what, x.id, actor(req), broadcast));
+      return sendJson(res, 200, { ok: true, count: n }), true;
+    }
+    // 1~10회차를 한 번에 만든다(이미 있는 회차는 그대로)
+    if (p === '/api/lms/sessions/init' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const total = Math.min(Math.max(Number(body.count) || 10, 1), 30);
+      const s = loadData(), have = new Set(s.sessions.map((x) => x.no));
+      for (let no = 1; no <= total; no++) if (!have.has(no)) s.sessions.push({ id: newId('s'), no, title: '', date: '', video: '', summary: '', summaryStatus: 'none', createdAt: new Date().toISOString() });
+      s.sessions.sort((a, b) => a.no - b.no);
+      s.version = (s.version || 1) + 1; saveData(s);
+      broadcast({ kind: 'data', version: s.version });
+      return sendJson(res, 200, { ok: true, version: s.version }), true;
+    }
+    // 홍보 메일 목록 — {action:'import', text}(쉼표·줄바꿈으로 나눈 이메일, "이름 <메일>"도) | {action:'unsubscribe'|'resubscribe', email}
+    if (p === '/api/lms/mailing' && req.method === 'GET') {
+      const m = loadMailing(), q = String(url.searchParams.get('q') || '').toLowerCase();
+      const hit = q ? m.emails.filter((x) => x.email.includes(q) || String(x.name || '').toLowerCase().includes(q)) : m.emails;
+      return sendJson(res, 200, { total: m.emails.length, unsubscribed: m.emails.filter((x) => x.unsub).length, emails: hit.slice(0, 200) }), true;
+    }
+    if (p === '/api/lms/mailing' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res, 8e6); if (!body) return true;
+      const m = loadMailing(), byEmail = new Map(m.emails.map((x) => [x.email, x]));
+      if (body.action === 'import') {
+        let added = 0, dup = 0, bad = 0;
+        for (const raw of String(body.text || '').split(/[\n,;\t]+/)) {
+          const t = raw.trim(); if (!t) continue;
+          const mm = /^(.*?)<([^>]+)>$/.exec(t), email = (mm ? mm[2] : t).trim().toLowerCase(), name = mm ? mm[1].replace(/["']/g, '').trim() : '';
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) { bad++; continue; }
+          if (byEmail.has(email)) { dup++; continue; }
+          const x = { email, name: name.slice(0, 80), addedAt: new Date().toISOString(), unsub: false }; m.emails.push(x); byEmail.set(email, x); added++;
+        }
+        saveMailing(m); audit(actor(req), 'lms.mailing.import', `${added}`);
+        broadcast({ kind: 'data', version: dataVersion() });
+        return sendJson(res, 200, { ok: true, added, dup, bad, total: m.emails.length }), true;
+      }
+      if (body.action === 'unsubscribe' || body.action === 'resubscribe') {
+        const x = byEmail.get(String(body.email || '').trim().toLowerCase()); if (!x) return sendJson(res, 404, { error: 'not found' }), true;
+        x.unsub = body.action === 'unsubscribe'; saveMailing(m);
+        return sendJson(res, 200, { ok: true }), true;
+      }
+      return sendJson(res, 400, { error: 'action must be import, unsubscribe or resubscribe' }), true;
+    }
+    // Zoom 녹화 mp4 업로드 — 본문을 그대로 흘려 받는다(GB 단위라 base64 JSON 업로드를 쓰지 않는다). PUT /api/lms/video?id=<회차 id>&name=<파일 이름>
+    if (p === '/api/lms/video' && req.method === 'PUT') {
+      const origin = req.headers.origin, sfs = req.headers['sec-fetch-site'];
+      if (origin) { try { if (new URL(origin).host !== req.headers.host) return sendJson(res, 403, { error: 'forbidden' }), true; } catch { return sendJson(res, 403, { error: 'forbidden' }), true; } }
+      if (sfs && sfs !== 'same-origin' && sfs !== 'none') return sendJson(res, 403, { error: 'forbidden' }), true;
+      const s = loadData(), x = s.sessions.find((y) => y.id === url.searchParams.get('id'));
+      if (!x) return sendJson(res, 404, { error: 'session not found' }), true;
+      const name = safeName(url.searchParams.get('name') || 'video.mp4');
+      if (!/\.(mp4|m4v|mov|webm)$/i.test(name)) return sendJson(res, 400, { error: 'mp4 · m4v · mov · webm only' }), true;
+      const file = `${String(x.no).padStart(2, '0')}-${Date.now().toString(36)}-${name}`, abs = path.join(VIDEO_DIR, file);
+      await fsp.mkdir(VIDEO_DIR, { recursive: true });
+      const fs = require('node:fs'), { pipeline } = require('node:stream/promises');
+      let size = 0;
+      try {
+        await pipeline(req, async function* (src) { for await (const c of src) { size += c.length; if (size > MAX_VIDEO) throw new Error('file too large'); yield c; } }, fs.createWriteStream(abs));
+      } catch (e) { try { fs.rmSync(abs, { force: true }); } catch {} return sendJson(res, e.message === 'file too large' ? 413 : 500, { error: e.message }), true; }
+      const s2 = loadData(), x2 = s2.sessions.find((y) => y.id === x.id);
+      if (x2.video) try { fs.rmSync(path.join(VIDEO_DIR, path.basename(x2.video)), { force: true }); } catch {}
+      x2.video = file; x2.videoName = name; x2.videoSize = size; x2.updatedAt = new Date().toISOString();
+      s2.version = (s2.version || 1) + 1; saveData(s2);
+      audit(actor(req), 'lms.video.upload', `${x2.no} ${size}`);
+      broadcast({ kind: 'data', version: s2.version });
+      return sendJson(res, 200, { ok: true, video: file, size }), true;
+    }
+    // AI4CEO 공개 랜딩 페이지(site/) 미리 보기 — ai4ceo.app에 올릴 정적 파일을 여기서 먼저 본다
+    if ((p === '/site' || p.startsWith('/site/')) && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (p === '/site') { res.writeHead(301, { location: '/site/' }); return res.end(), true; }
+      const SITE = path.join(ROOT, 'site'), rel = decodeURIComponent(p.slice('/site/'.length)) || 'index.html';
+      const abs = path.resolve(SITE, rel);
+      if (!abs.startsWith(SITE + path.sep)) return sendJson(res, 403, { error: 'forbidden' }), true;
+      let st; try { st = await fsp.stat(abs); } catch { return sendJson(res, 404, { error: 'not found' }), true; }
+      if (!st.isFile()) return sendJson(res, 404, { error: 'not found' }), true;
+      const type = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon' }[path.extname(abs).toLowerCase()] || 'application/octet-stream';
+      res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'cache-control': 'no-cache' });
+      if (req.method === 'HEAD') return res.end(), true;
+      require('node:fs').createReadStream(abs).pipe(res);
+      return true;
+    }
+    // 영상 재생 — Range 요청을 받아 앞뒤로 넘겨 볼 수 있게
+    if (p.startsWith('/videos/') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const abs = path.join(VIDEO_DIR, safeName(decodeURIComponent(p.slice('/videos/'.length))));
+      if (path.dirname(abs) !== VIDEO_DIR) return sendJson(res, 403, { error: 'forbidden' }), true;
+      let st; try { st = await fsp.stat(abs); } catch { return sendJson(res, 404, { error: 'not found' }), true; }
+      const type = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm' }[path.extname(abs).toLowerCase()] || 'application/octet-stream';
+      const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      let start = 0, end = st.size - 1;
+      if (r) { start = r[1] ? Number(r[1]) : Math.max(st.size - Number(r[2]), 0); if (r[1] && r[2]) end = Math.min(Number(r[2]), end); }
+      if (start > end) { res.writeHead(416, { 'content-range': `bytes */${st.size}` }); return res.end(), true; }
+      res.writeHead(r ? 206 : 200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': end - start + 1, ...(r ? { 'content-range': `bytes ${start}-${end}/${st.size}` } : {}) });
+      if (req.method === 'HEAD') return res.end(), true;
+      require('node:fs').createReadStream(abs, { start, end }).pipe(res);
+      return true;
+    }
+
     if (p === '/api/state' && req.method === 'GET') {
       let s; try { s = loadData(); } catch (e) { return sendJson(res, 500, { error: 'state file corrupt', detail: e.message }), true; }
       const ps = loadProposals();

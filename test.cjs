@@ -534,7 +534,7 @@ t('D11 Codex dialog: selected option stays a button; footer is not an option des
     const st2 = g.stats('default');
     assert.ok(st2.kinds.some((x) => x.kind === 'Client' && x.count === 1) && st2.types.some((x) => x.type === 'MENTIONED_IN' && x.count === 2));
     const o = g.ontology('default');
-    assert.deepEqual(o.kinds.map((c) => `${c.id}:${c.count}`), ['Note:1', 'Task:2', 'Event:1', 'Day:1', 'Client:1', 'Document:2']);
+    assert.deepEqual(o.kinds.filter((c) => c.count).map((c) => `${c.id}:${c.count}`), ['Note:1', 'Task:2', 'Event:1', 'Day:1', 'Client:1', 'Document:2']);
     assert.deepEqual(o.relations.filter((r) => r.count).map((r) => `${r.id}:${r.count}`), ['DUE_ON:1', 'ON:1', 'ASKED_FOR:1', 'MENTIONED_IN:2']);
     assert.ok(o.kinds.find((c) => c.id === 'Client').removable && !o.kinds.find((c) => c.id === 'Task').removable, '지식에서 온 종류만 지울 수 있다');
     assert.ok(!o.nodes.some((n) => n.kind === 'Day' || n.id === 'doc-2'), '그림에는 Day와 이어지지 않은 문서를 넣지 않는다');
@@ -728,6 +728,7 @@ async function integration() {
     UPLOAD_DIR: path.join(SCRATCH, 'int-uploads'),
     TARGETS_FILE: path.join(SCRATCH, 'int-targets.json'),   // 사람별 최근 세션 — 실전 .ana/targets.json 오염 방지
     NOTIFY_AGENT: '0', ANA_READY_GUARD: '0', // 승인 알림 주입이 mock 에이전트 에코를 유발해 total 계산을 흔들지 않도록
+    ANA_AUTH: '0',   // 관리자 로그인 끔 — 통합 테스트는 API를 바로 부른다
   };
   delete childEnv.ANA_TEST;
   // ANA_PANE_ID는 resolveTarget에서 TMUX_SESSION보다 우선한다 — 개발자 셸에 남아 있으면 테스트가

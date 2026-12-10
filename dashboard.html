@@ -1121,6 +1121,69 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
 }
 
+
+/* ===== LMS (CEO 바이브코딩 과정) — Work 화면 ===== */
+.lms-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.lms-kpi { padding: 12px 14px; text-align: left; border-radius: var(--r); background: var(--surface); box-shadow: var(--sh-card); min-height: 64px; }
+.lms-kpi b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.lms-kpi span { font-size: 12.5px; font-weight: 700; color: var(--text-weak); }
+.lms-kpi.on { box-shadow: 0 0 0 2px var(--blue), var(--sh-card); }
+.lms-kpi.money { cursor: default; }
+.lms-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.lms-bar input[type=search] { flex: 1 1 200px; min-width: 0; height: 38px; padding: 0 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.lms-ok { height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; background: var(--blue); color: #fff; }
+.lms-ok:disabled { opacity: .5; }
+.lms-form { padding: 16px; margin-bottom: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lms-form .full { grid-column: 1 / -1; }
+.lms-form label, .lms-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-weak); min-width: 0; }
+.lms-form input, .lms-form select, .lms-form textarea, .lms-f input, .lms-f select, .lms-f textarea, .lms-sel {
+  width: 100%; min-width: 0; padding: 8px 11px; border-radius: var(--r-xs); border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; }
+.lms-form textarea, .lms-f textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+.lms-form input:focus, .lms-form textarea:focus, .lms-form select:focus, .lms-f input:focus, .lms-f textarea:focus { outline: none; border-color: var(--blue); background: var(--surface); }
+.lms-form .acts, .lms-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.lms-row { display: flex; gap: 12px; align-items: flex-start; padding: 13px 15px; margin-bottom: 8px; }
+.lms-row .body { flex: 1; min-width: 0; }
+.lms-row .t { font-size: 14.5px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.lms-row .t small { font-weight: 700; color: var(--text-weak); font-size: 12.5px; margin-left: 4px; }
+.lms-row .m { font-size: 12.5px; color: var(--text-sub); margin-top: 3px; overflow-wrap: anywhere; }
+.lms-row .q { font-size: 13px; color: var(--text-sub); margin-top: 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lms-row .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto; }
+.lms-row .side .lms-sel { width: auto; padding: 5px 8px; font-size: 12.5px; }
+.lms-link { font-size: 12.5px; font-weight: 700; color: var(--text-weak); padding: 4px 6px; border-radius: 8px; }
+.lms-link:hover { color: var(--text); background: var(--surface-2); }
+.lms-link.del:hover { color: var(--danger); }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--surface-2); color: var(--text-sub); white-space: nowrap; }
+.pill.inquiry { background: var(--blue-weak); color: var(--blue-700); }
+.pill.applied, .pill.draft { background: color-mix(in srgb, #F59E0B 18%, transparent); color: #B45309; }
+.pill.paid, .pill.sent, .pill.done, .pill.answered { background: var(--success-bg); color: var(--success); }
+.pill.approved { background: var(--blue-weak); color: var(--blue-700); }
+.pill.cancelled, .pill.refunded { background: var(--danger-bg); color: var(--danger); }
+.lms-sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+.lms-sess { padding: 15px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lms-sess .hd { display: flex; align-items: center; gap: 8px; }
+.lms-sess .no { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--blue-weak); color: var(--blue-700); font-weight: 800; font-size: 14px; }
+.lms-sess .hd input { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: var(--text); font-family: inherit; }
+.lms-sess .hd input:hover { border-color: var(--line); } .lms-sess .hd input:focus { outline: none; border-color: var(--blue); background: var(--surface-2); }
+.lms-sess .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.lms-sess video { width: 100%; max-height: 240px; border-radius: var(--r-xs); background: #000; }
+.lms-up { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; border: 1.5px dashed var(--line); border-radius: var(--r-xs); color: var(--text-weak); font-size: 13px; font-weight: 700; cursor: pointer; padding: 8px; text-align: center; }
+.lms-up:hover { border-color: var(--blue); color: var(--blue-700); }
+.lms-up input { display: none; }
+.lms-prog { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; } .lms-prog i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+.lms-sub { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--text-weak); flex-wrap: wrap; }
+.lms-sub .sp { flex: 1; }
+.lms-qs { border-top: 1px solid var(--line-2); padding-top: 8px; }
+.lms-qs summary { cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--text-sub); }
+.lms-qs .qi { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line-2); overflow-wrap: anywhere; }
+.lms-note { font-size: 12.5px; color: var(--text-weak); line-height: 1.5; }
+.lms-mail { padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.lms-mail .big { font-size: 22px; font-weight: 800; color: var(--text); }
+.lms-camp-stats { display: flex; gap: 12px; font-size: 12.5px; color: var(--text-sub); font-weight: 700; margin-top: 4px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .lms-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lms-form { grid-template-columns: minmax(0, 1fr); }
+  .lms-row { flex-wrap: wrap; } .lms-row .side { flex-direction: row; width: 100%; justify-content: flex-end; align-items: center; }
+}
 </style>
 <script>
 /* 계절·시간대 테마 — <style> 직후에서 돌려 첫 페인트 전에 속성을 심는다(색 깜빡임 방지).
@@ -1212,7 +1275,71 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
   <!-- Work: 이 ANA가 하는 일의 화면. 처음엔 비어 있다 — PRD에 적은 대로 에이전트가 만든다(도메인 ANA는 여기에 자기 화면을 둔다) -->
   <section class="view" id="workView" role="tabpanel"><div class="wrap">
-    <div id="workArea"></div>
+    <div id="workArea">
+      <nav class="subtabs" data-sub="work" role="tablist" aria-label="Work"></nav>
+
+      <!-- 신청 현황: 문의 → 신청 → 결제 완료 -->
+      <div data-subsec="people">
+        <div class="sec-head"><h2>신청 현황</h2><span class="cnt" id="lmsPeopleCnt"></span><span class="sp"></span></div>
+        <div class="lms-kpis" id="lmsKpis"></div>
+        <div class="lms-bar"><input type="search" id="lmsPeopleQ" placeholder="이름 · 회사 · 이메일 검색" aria-label="신청자 검색"><button class="lms-ok" id="lmsPeopleAdd">+ 사람 추가</button></div>
+        <form class="card lms-form" id="lmsPeopleForm" hidden>
+          <input type="hidden" name="id">
+          <label>이름<input name="name" required maxlength="80"></label>
+          <label>회사 · 직함<input name="company" maxlength="80" placeholder="예) 한빛산업 대표"></label>
+          <label>이메일<input name="email" type="email" maxlength="200"></label>
+          <label>전화<input name="phone" maxlength="40"></label>
+          <label>단계<select name="stage"><option value="inquiry">문의</option><option value="applied">신청</option><option value="paid">결제 완료</option><option value="cancelled">취소</option></select></label>
+          <label>금액(원)<input name="amount" type="number" min="0" step="10000"></label>
+          <label class="full">문의 · 메모<textarea name="inquiry" maxlength="4000"></textarea></label>
+          <div class="acts full"><button type="button" class="lms-link" id="lmsPeopleCancel">취소</button><button class="lms-ok" type="submit">저장</button></div>
+        </form>
+        <div id="lmsPeople"></div>
+      </div>
+
+      <!-- 회차: 1~10회 · 영상 · 요약 · 질문 -->
+      <div data-subsec="sessions" hidden>
+        <div class="sec-head"><h2>회차</h2><span class="cnt" id="lmsSessCnt"></span><span class="sp"></span></div>
+        <div id="lmsSessions"></div>
+      </div>
+
+      <!-- 홍보: 메일 목록 · 캠페인 -->
+      <div data-subsec="promo" hidden>
+        <div class="sec-head"><h2>홍보</h2><span class="sp"></span><a class="lms-link" href="/site/" target="_blank" rel="noopener">랜딩 페이지 미리 보기 ↗</a></div>
+        <div class="card lms-mail">
+          <div class="lms-sub"><span>메일 목록</span><span class="sp"></span><span id="lmsMailUnsub"></span></div>
+          <div class="big" id="lmsMailTotal">0명</div>
+          <details><summary class="lms-note" style="cursor:pointer">이메일 가져오기 (붙여넣기 또는 CSV 파일)</summary>
+            <div class="lms-f" style="margin-top:8px"><textarea id="lmsMailText" placeholder="한 줄에 하나씩, 쉼표로 나눠도 됩니다.&#10;kim@example.com&#10;홍길동 &lt;hong@example.com&gt;"></textarea></div>
+            <div class="lms-acts" style="margin-top:8px"><label class="lms-link" style="cursor:pointer">CSV 파일 고르기<input type="file" id="lmsMailFile" accept=".csv,.txt" hidden></label><span class="lms-note" id="lmsMailMsg"></span><button class="lms-ok" id="lmsMailImport">가져오기</button></div>
+          </details>
+        </div>
+        <details class="card lms-mail" id="lmsMailSet">
+          <summary class="lms-sub" style="cursor:pointer"><span>발송 설정 · Resend</span><span class="sp"></span><span class="pill" id="lmsMailSetSt">확인 중</span></summary>
+          <form class="lms-form" id="lmsMailSetForm" style="padding:0;margin:8px 0 0;box-shadow:none">
+            <label class="full">Resend API 키<input name="apiKey" type="password" autocomplete="off" placeholder="re_… (저장하면 다시 보이지 않아요)"></label>
+            <label>보내는 주소<input name="from" maxlength="200" placeholder="CEO 바이브코딩 &lt;class@내도메인.com&gt;"></label>
+            <label>회신 받을 주소<input name="replyTo" type="email" maxlength="200" placeholder="me@내도메인.com"></label>
+            <label class="full">메일 맨 아래 문구 (보내는 사람 · 연락처)<textarea name="footer" maxlength="2000" placeholder="보낸 사람: 홍길동 · 내회사 · 02-000-0000 · 서울시 …"></textarea></label>
+            <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="adPrefix" style="width:auto"> 홍보 메일 제목 앞에 (광고) 붙이기</label>
+            <div class="acts full"><span class="lms-note" id="lmsMailSetMsg"></span><button class="lms-ok" type="submit">저장</button></div>
+          </form>
+          <div class="lms-bar" style="margin:4px 0 0"><input type="search" id="lmsTestTo" placeholder="테스트 받을 주소" aria-label="테스트 받을 주소"><button class="ib-btn" id="lmsTestSend">테스트 메일 보내기</button></div>
+          <p class="lms-note">보내는 주소의 도메인은 Resend에서 먼저 인증해야 해요(Domains). 7,000명에게 보내려면 Resend 유료 요금제가 필요해요.</p>
+        </details>
+        <div class="sec-head"><h2 style="font-size:16px">캠페인</h2><span class="cnt" id="lmsCampCnt"></span><span class="sp"></span><button class="lms-link" id="lmsCampAsk">ANA에게 초안 부탁</button><button class="lms-ok" id="lmsCampAdd">+ 새 캠페인</button></div>
+        <form class="card lms-form" id="lmsCampForm" hidden>
+          <input type="hidden" name="id">
+          <label class="full">제목<input name="subject" required maxlength="200"></label>
+          <label>대상<select name="audience"><option value="all">메일 목록 전체</option><option value="unpaid">문의·신청 후 미결제</option><option value="students">수강생</option></select></label>
+          <span></span>
+          <label class="full">본문<textarea name="body" style="min-height:180px" maxlength="50000"></textarea></label>
+          <div class="acts full"><button type="button" class="lms-link" id="lmsCampCancel">취소</button><button class="lms-ok" type="submit">저장</button></div>
+        </form>
+        <div id="lmsCamps"></div>
+        <p class="lms-note">승인한 캠페인만 보낼 수 있고, 보내기 전에 받는 사람 수를 한 번 더 확인해요. 승인 후 내용을 고치면 다시 초안이 돼요.</p>
+      </div>
+    </div>
     <div class="card work-empty" id="workEmpty">
       <!-- PRD가 없을 때: Work는 PRD에서 나오므로 PRD로 보낸다(같은 시작 버튼을 두 곳에 두지 않는다) -->
       <div data-wstate="noprd">
@@ -1487,6 +1614,8 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
 <script>
 const $ = (id) => document.getElementById(id);
+// 관리자 로그인이 끝났으면(쿠키 만료·로그아웃) 로그인 화면으로 — API가 401 {login}을 돌려준다
+{ const f0 = window.fetch.bind(window); window.fetch = async (...a) => { const r = await f0(...a); if (r.status === 401 && String(a[0]).startsWith('/')) r.clone().json().then((j) => { if (j && j.login) location.href = `${j.login}?next=${encodeURIComponent(location.pathname)}`; }).catch(() => {}); return r; }; }
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = (p, body) => fetch(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 // 에이전트 지시문에 넣을 서버 주소 — 브라우저 주소가 아니라 에이전트가 직접 닿는 로컬 주소(/api/agent-base)
@@ -1545,6 +1674,203 @@ Verify with the tests and a look at the page. Then update the PRD so it says wha
   post('/api/chat', { text: prompt, force: true }).then((r) => { if (!r.ok) r.json().then((e) => showErr(e.error || 'Request failed')).catch(() => {}); else openChat(); })
     .catch(() => showErr('Request failed')).finally(() => { b.disabled = false; b.textContent = orig; });
 };
+
+/* ---- LMS: CEO 바이브코딩 과정 — 신청 현황 · 회차 · 홍보 ----
+   데이터는 GET /api/lms(work-graph.json의 applicants·payments·sessions·questions·campaigns + 메일 목록 수), 고치기는 POST /api/lms {kind, action, …} */
+let lms = { applicants: [], payments: [], sessions: [], questions: [], campaigns: [], mailing: { total: 0, unsubscribed: 0 } }, lmsStage = '';
+const STAGE = { inquiry: '문의', applied: '신청', paid: '결제 완료', cancelled: '취소' };
+const SUM_ST = { none: '요약 없음', draft: '요약 초안', approved: '요약 승인', sent: '요약 발송 완료' };
+const CAMP_ST = { draft: '초안', approved: '승인', sent: '발송 완료' };
+const AUD = { all: '메일 목록 전체', unpaid: '미결제 신청자', students: '수강생' };
+const won = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
+const kDate = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()}`; };
+async function refreshLms() {
+  try { lms = await getJSON('/api/lms'); } catch { return; }
+  renderLms();
+}
+async function lmsSave(kind, action, fields) {
+  const r = await post('/api/lms', { kind, action, ...fields }).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) { showErr(j.error || '저장하지 못했어요'); return null; }
+  await refreshLms(); return j;
+}
+function askAna(text) {
+  post('/api/chat', { text, force: true }).then((r) => { if (!r.ok) r.json().then((e) => showErr(e.error || 'Request failed')).catch(() => {}); else openChat(); }).catch(() => showErr('Request failed'));
+}
+function renderLms() {
+  if (!$('lmsKpis')) return;
+  // 신청 현황
+  const A = lms.applicants || [], n = (st) => A.filter((x) => x.stage === st).length;
+  const revenue = A.filter((x) => x.stage === 'paid').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  $('lmsKpis').innerHTML = ['inquiry', 'applied', 'paid'].map((st) => `<button class="lms-kpi${lmsStage === st ? ' on' : ''}" data-stage="${st}"><b>${n(st)}</b><span>${STAGE[st]}</span></button>`).join('')
+    + `<div class="lms-kpi money"><b>${won(revenue)}</b><span>결제 합계</span></div>`;
+  $('lmsPeopleCnt').textContent = `${A.length}명${lmsStage ? ` · ${STAGE[lmsStage]}만 보는 중` : ''}`;
+  const q = $('lmsPeopleQ').value.trim().toLowerCase();
+  const rows = A.filter((x) => (!lmsStage || x.stage === lmsStage) && (!q || [x.name, x.company, x.email, x.phone].some((v) => String(v || '').toLowerCase().includes(q))))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  $('lmsPeople').innerHTML = rows.length ? rows.map((x) => `<div class="card lms-row" data-id="${escapeHtml(x.id)}">
+      <div class="body"><div class="t">${escapeHtml(x.name || '(이름 없음)')}${x.company ? `<small>${escapeHtml(x.company)}</small>` : ''}</div>
+        <div class="m">${[x.email, x.phone, x.amount ? won(x.amount) : '', kDate(x.createdAt) && `등록 ${kDate(x.createdAt)}`].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+        ${x.inquiry ? `<div class="q">${escapeHtml(x.inquiry)}</div>` : ''}</div>
+      <div class="side"><select class="lms-sel" data-act="stage" aria-label="단계">${Object.entries(STAGE).map(([k, l]) => `<option value="${k}"${x.stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <span><button class="lms-link" data-act="edit">고치기</button><button class="lms-link del" data-act="del">삭제</button></span></div></div>`).join('')
+    : `<div class="empty">${A.length ? '조건에 맞는 사람이 없어요' : '아직 문의나 신청이 없어요. 수강생 페이지가 생기면 여기에 쌓이고, 지금은 + 사람 추가로 직접 넣을 수 있어요.'}</div>`;
+  setSubCount('work', 'people', n('inquiry') + n('applied'));
+
+  // 회차
+  const S = (lms.sessions || []).slice().sort((a, b) => a.no - b.no), Q = lms.questions || [];
+  $('lmsSessCnt').textContent = S.length ? `${S.length}회 · 영상 ${S.filter((x) => x.video).length} · 요약 발송 ${S.filter((x) => x.summaryStatus === 'sent').length}` : '';
+  if (!$('lmsSessions').contains(document.activeElement) || !S.length) $('lmsSessions').innerHTML = S.length ? `<div class="lms-sessions">${S.map((x) => {
+    const qs = Q.filter((y) => y.session === x.id), open = qs.filter((y) => y.status !== 'answered').length;
+    return `<div class="card lms-sess" data-id="${escapeHtml(x.id)}">
+      <div class="hd"><span class="no">${x.no}회</span><input data-f="title" value="${escapeHtml(x.title || '')}" placeholder="이 회차의 주제" maxlength="200" aria-label="${x.no}회 주제"></div>
+      <details class="lms-qs"${x.content || x.practice ? '' : ' open'}><summary>${x.cohort ? escapeHtml(x.cohort) + ' · ' : ''}수업 내용 · 실습</summary>
+        <label class="lms-f" style="margin-top:6px">수업 내용<textarea data-f="content" maxlength="4000" style="min-height:64px">${escapeHtml(x.content || '')}</textarea></label>
+        <label class="lms-f" style="margin-top:6px">실습<textarea data-f="practice" maxlength="4000" style="min-height:64px">${escapeHtml(x.practice || '')}</textarea></label></details>
+      <div class="two"><label class="lms-f">날짜<input type="date" data-f="date" value="${escapeHtml(x.date || '')}"></label><label class="lms-f">시간<input data-f="time" value="${escapeHtml(x.time || '')}" placeholder="19:00–22:00" maxlength="40"></label></div>
+      ${x.video ? `<video controls preload="metadata" src="/videos/${encodeURIComponent(x.video)}"></video>
+        <div class="lms-sub"><span>${escapeHtml(x.videoName || x.video)}${x.videoSize ? ` · ${(x.videoSize / 1048576).toFixed(0)}MB` : ''}</span><span class="sp"></span><label class="lms-link" style="cursor:pointer">바꾸기<input type="file" accept="video/mp4,video/*" data-up hidden></label></div>`
+        : `<label class="lms-up">Zoom 녹화 mp4 올리기<input type="file" accept="video/mp4,video/*" data-up></label>`}
+      <div class="lms-prog" hidden><i></i></div>
+      <div class="lms-sub"><span class="pill ${x.summaryStatus || 'none'}">${SUM_ST[x.summaryStatus || 'none']}</span><span>질문 ${qs.length}${open ? ` · 답변 대기 ${open}` : ''}</span><span class="sp"></span>
+        <button class="lms-link" data-act="sum-ask">${x.summary ? '요약 다시 부탁' : 'ANA에게 요약 부탁'}</button></div>
+      ${x.summary || x.summaryStatus !== 'none' ? `<label class="lms-f">요약 (수강생에게 보낼 내용)<textarea data-f="summary" maxlength="20000">${escapeHtml(x.summary || '')}</textarea></label>
+        <div class="lms-acts">${x.summaryStatus === 'draft' ? '<button class="lms-ok" data-act="sum-ok">요약 승인</button>' : ''}${x.summaryStatus === 'approved' && !x.sending ? '<button class="lms-ok" data-act="send">수강생에게 보내기…</button>' : ''}</div>${lmsSendLine(x)}` : ''}
+      ${qs.length ? `<details class="lms-qs"><summary>질문 ${qs.length}개</summary>${qs.map((y) => `<div class="qi"><span class="pill ${y.status || 'open'}">${y.status === 'answered' ? '답변' : '대기'}</span> ${escapeHtml(y.text || '')}</div>`).join('')}</details>` : ''}
+    </div>`; }).join('')}</div>`
+    : `<div class="card work-empty"><h2>회차가 아직 없어요</h2><p>10회 × 3시간 과정의 회차 카드를 만들어요. 카드마다 Zoom 녹화 영상을 올리고, 수업이 끝나면 요약을 받아 승인할 수 있어요.</p><div class="work-acts"><button class="ok" id="lmsSessInit">1~10회차 만들기</button></div></div>`;
+
+  // 홍보
+  const M = lms.mailing || {};
+  $('lmsMailTotal').textContent = `${Number(M.total || 0).toLocaleString('ko-KR')}명`;
+  $('lmsMailUnsub').textContent = M.unsubscribed ? `수신 거부 ${M.unsubscribed}` : '';
+  const C = (lms.campaigns || []).slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  $('lmsCampCnt').textContent = C.length ? `${C.length}개` : '';
+  $('lmsCamps').innerHTML = C.length ? C.map((x) => `<div class="card lms-row" data-id="${escapeHtml(x.id)}">
+      <div class="body"><div class="t">${escapeHtml(x.subject || '(제목 없음)')}</div>
+        <div class="m">${escapeHtml(AUD[x.audience] || AUD.all)}${kDate(x.createdAt) ? ` · ${kDate(x.createdAt)}` : ''}</div>
+        ${x.body ? `<div class="q">${escapeHtml(String(x.body).slice(0, 220))}${String(x.body).length > 220 ? '…' : ''}</div>` : ''}
+        ${lmsBlanks(x).length && x.status !== 'sent' ? `<div class="lms-note" style="color:#B45309;margin-top:6px">채울 칸: ${lmsBlanks(x).map(escapeHtml).join(' ')}</div>` : ''}
+        ${lmsSendLine(x)}</div>
+      <div class="side"><span class="pill ${x.sending ? 'draft' : x.status || 'draft'}">${x.sending ? '보내는 중' : CAMP_ST[x.status || 'draft']}</span>
+        <span>${x.status === 'draft' ? '<button class="lms-link" data-act="ok">승인</button>' : ''}${x.status !== 'sent' && !x.sending ? '<button class="lms-link" data-act="test">나에게 테스트</button>' : ''}${x.sending ? '' : '<button class="lms-link" data-act="edit">고치기</button><button class="lms-link del" data-act="del">삭제</button>'}</span>
+        ${x.status === 'approved' && !x.sending ? '<button class="lms-ok" data-act="send">보내기…</button>' : ''}</div></div>`).join('')
+    : '<div class="empty">캠페인이 없어요. 직접 쓰거나 ANA에게 초안을 부탁해 보세요.</div>';
+}
+const api2 = (p) => `http://${agentHost}${p}`;
+// 초안에 남은 [개강일] 같은 빈칸(한글이 든 짧은 대괄호) — 채우기 전에는 승인하지 않는다. [AI4CEO] 같은 말머리는 빈칸이 아니다
+const lmsBlanks = (x) => [...new Set(`${x.subject || ''}\n${x.body || ''}`.match(/\[[^\]\n]{0,8}[가-힣][^\]\n]{0,8}\]/g) || [])];
+// 발송 진행·결과 한 줄
+function lmsSendLine(x) {
+  if (x.sending) return `<div class="lms-sub"><span>보내는 중 ${x.sendCursor || 0} / ${x.sendTotal || '?'}</span></div><div class="lms-prog"><i style="width:${x.sendTotal ? ((x.sendCursor || 0) / x.sendTotal) * 100 : 0}%"></i></div>`;
+  if (x.sendError) return `<div class="lms-note" style="color:var(--danger)">보내다 멈췄어요: ${escapeHtml(x.sendError)} · ${x.sendCursor || 0}/${x.sendTotal || '?'}명까지 보냄. 다시 보내면 이어서 보내요.</div>`;
+  if (x.sentAt) return `<div class="lms-camp-stats"><span>보냄 ${x.sent || 0}</span>${x.failed ? `<span style="color:var(--danger)">실패 ${x.failed}</span>` : ''}<span>${kDate(x.sentAt)}</span></div>`;
+  return '';
+}
+// 보내기: 1) 받는 사람 수를 받아 버튼에 보이고 2) 한 번 더 누르면 그 수로 보낸다(서버가 같은 수인지 확인)
+async function lmsSend(b, what, id) {
+  if (b.dataset.count) {
+    b.disabled = true;
+    const r = await post('/api/lms/send', { what, id, confirmCount: Number(b.dataset.count) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) { showErr(j.error || '보내지 못했어요'); b.disabled = false; delete b.dataset.count; b.textContent = what === 'summary' ? '수강생에게 보내기…' : '보내기…'; return; }
+    toast(`${j.count}명에게 보내기 시작했어요`); refreshLms(); return;
+  }
+  const j = await getJSON(`/api/lms/recipients?what=${what}&id=${encodeURIComponent(id)}`).catch(() => null);
+  if (!j) return showErr('받는 사람을 셀 수 없어요');
+  if (!j.count) return showErr(what === 'summary' ? '결제 완료 수강생(이메일 있는 사람)이 없어요' : '받을 사람이 없어요');
+  b.dataset.count = j.count; b.textContent = `${j.count.toLocaleString('ko-KR')}명에게 보내기 — 확인`; b.style.background = 'var(--danger)';
+  setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.count; b.textContent = what === 'summary' ? '수강생에게 보내기…' : '보내기…'; b.style.background = ''; } }, 8000);
+}
+async function refreshMailSet() {
+  const c = await getJSON('/api/lms/mail-settings').catch(() => null); if (!c) return;
+  const f = $('lmsMailSetForm'); f.from.value = c.from || ''; f.replyTo.value = c.replyTo || ''; f.footer.value = c.footer || ''; f.adPrefix.checked = c.adPrefix !== false;
+  f.apiKey.placeholder = c.hasKey ? `저장됨 ${c.keyHint}${c.keyFromEnv ? ' (환경변수)' : ''} · 바꾸려면 새 키 입력` : 're_… (저장하면 다시 보이지 않아요)';
+  const ready = c.hasKey && c.from; $('lmsMailSetSt').textContent = ready ? '연결됨' : '설정 필요'; $('lmsMailSetSt').className = `pill ${ready ? 'done' : 'applied'}`;
+  if (!ready) $('lmsMailSet').open = true;
+}
+$('lmsMailSetForm').onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target;
+  const r = await post('/api/lms/mail-settings', { apiKey: f.apiKey.value, from: f.from.value, replyTo: f.replyTo.value, footer: f.footer.value, adPrefix: f.adPrefix.checked }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) return showErr(j.error || '저장하지 못했어요');
+  f.apiKey.value = ''; $('lmsMailSetMsg').textContent = '저장했어요'; refreshMailSet();
+};
+async function lmsTest(to, campaign) {
+  const r = await post('/api/lms/mail-test', { to, campaign }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) return showErr(j.error || '테스트 메일을 보내지 못했어요');
+  toast(`${to}로 테스트 메일을 보냈어요`);
+}
+$('lmsTestSend').onclick = () => { const to = $('lmsTestTo').value.trim(); if (!to) return $('lmsTestTo').focus(); try { localStorage.setItem('lms-test-to', to); } catch {} lmsTest(to); };
+try { $('lmsTestTo').value = localStorage.getItem('lms-test-to') || ''; } catch {}
+// 신청 현황
+$('lmsKpis').addEventListener('click', (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; lmsStage = lmsStage === b.dataset.stage ? '' : b.dataset.stage; renderLms(); });
+$('lmsPeopleQ').addEventListener('input', () => renderLms());
+function lmsFormOpen(form, x) { form.reset(); form.hidden = !x && !form.hidden ? true : false; if (x) for (const el of form.elements) if (el.name && x[el.name] != null) el.value = x[el.name]; if (!form.hidden) form.querySelector('input:not([type=hidden])').focus(); }
+$('lmsPeopleAdd').onclick = () => lmsFormOpen($('lmsPeopleForm'));
+$('lmsPeopleCancel').onclick = () => { $('lmsPeopleForm').hidden = true; };
+$('lmsPeopleForm').onsubmit = async (e) => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const id = f.id; delete f.id;
+  if (await lmsSave('applicants', id ? 'update' : 'add', id ? { id, ...f } : f)) e.target.hidden = true;
+};
+$('lmsPeople').addEventListener('change', (e) => { const sel = e.target.closest('[data-act="stage"]'); if (!sel) return;
+  const stage = sel.value; lmsSave('applicants', 'update', { id: sel.closest('[data-id]').dataset.id, stage, ...(stage === 'paid' ? { paidAt: new Date().toISOString() } : {}) }); });
+$('lmsPeople').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return; const id = b.closest('[data-id]').dataset.id, x = lms.applicants.find((y) => y.id === id);
+  if (b.dataset.act === 'edit') { lmsFormOpen($('lmsPeopleForm'), x); $('lmsPeopleForm').hidden = false; $('lmsPeopleForm').scrollIntoView({ block: 'nearest' }); }
+  if (b.dataset.act === 'del') { if (b.dataset.sure) lmsSave('applicants', 'remove', { id }); else { b.dataset.sure = '1'; b.textContent = '정말 삭제'; setTimeout(() => { delete b.dataset.sure; b.textContent = '삭제'; }, 3000); } }
+});
+// 회차
+$('lmsSessions').addEventListener('click', (e) => {
+  if (e.target.id === 'lmsSessInit') { e.target.disabled = true; post('/api/lms/sessions/init', { count: 10 }).then(() => refreshLms()); return; }
+  const b = e.target.closest('button[data-act]'); if (!b) return; const id = b.closest('[data-id]').dataset.id, x = lms.sessions.find((y) => y.id === id);
+  if (b.dataset.act === 'send') return lmsSend(b, 'summary', id);
+  if (b.dataset.act === 'sum-ok') lmsSave('sessions', 'update', { id, summary: b.closest('.lms-sess').querySelector('[data-f="summary"]').value, summaryStatus: 'approved' });
+  if (b.dataset.act === 'sum-ask') askAna(`[LMS] ${x.no}회차(${x.title || '주제 미정'}${x.date ? ', ' + x.date : ''}) 수업 요약 초안을 써 주세요.
+재료: 이 회차의 영상 ${x.video ? `.ana/videos/${x.video}` : '(아직 없음)'}, Zoom 자막·채팅 파일이 있으면 그것, 질문 GET ${api2('/api/lms')} (questions 중 session="${x.id}").
+재료가 없으면 무엇이 필요한지 먼저 물어 주세요. 요약은 CEO 수강생이 읽기 쉽게: 오늘 배운 것 3~5개, 실습 과제, 다음 회차 예고.
+초안은 POST ${api2('/api/lms')} {"kind":"sessions","action":"update","id":"${x.id}","summary":"…","summaryStatus":"draft"}로 저장하고, 발송은 하지 마세요(강사 승인 후).`);
+});
+$('lmsSessions').addEventListener('change', (e) => {
+  const el = e.target, card = el.closest('[data-id]'); if (!card) return; const id = card.dataset.id;
+  if (el.matches('[data-up]') && el.files[0]) return lmsUpload(id, el.files[0], card);
+  if (el.dataset.f) { const f = { id, [el.dataset.f]: el.value }; if (el.dataset.f === 'summary') { const x = lms.sessions.find((y) => y.id === id); if (x && x.summaryStatus === 'none') f.summaryStatus = 'draft'; }
+    post('/api/lms', { kind: 'sessions', action: 'update', ...f }).then((r) => { if (!r.ok) showErr('저장하지 못했어요'); else getJSON('/api/lms').then((j) => { lms = j; }); }).catch(() => showErr('저장하지 못했어요')); }
+});
+$('lmsSessions').addEventListener('focusout', () => setTimeout(() => { if (!$('lmsSessions').contains(document.activeElement)) renderLms(); }, 0));
+function lmsUpload(id, file, card) {
+  const bar = card.querySelector('.lms-prog'), fill = bar.querySelector('i'); bar.hidden = false;
+  const xhr = new XMLHttpRequest();
+  xhr.open('PUT', `/api/lms/video?id=${encodeURIComponent(id)}&name=${encodeURIComponent(file.name)}`);
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) fill.style.width = `${(e.loaded / e.total) * 100}%`; };
+  xhr.onload = () => { if (xhr.status >= 300) { let m = '업로드하지 못했어요'; try { m = JSON.parse(xhr.responseText).error || m; } catch {} showErr(m); } bar.hidden = true; refreshLms(); };
+  xhr.onerror = () => { showErr('업로드하지 못했어요'); bar.hidden = true; };
+  xhr.send(file);
+}
+// 홍보
+$('lmsMailFile').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { $('lmsMailText').value = t; $('lmsMailMsg').textContent = `${f.name} 불러옴`; }); };
+$('lmsMailImport').onclick = async () => {
+  const b = $('lmsMailImport'), text = $('lmsMailText').value; if (!text.trim()) return; b.disabled = true;
+  const r = await post('/api/lms/mailing', { action: 'import', text }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
+  b.disabled = false;
+  if (!r || !r.ok) return showErr(j.error || '가져오지 못했어요');
+  $('lmsMailMsg').textContent = `새로 ${j.added}명 · 이미 있음 ${j.dup} · 형식 오류 ${j.bad}`; $('lmsMailText').value = ''; refreshLms();
+};
+$('lmsCampAdd').onclick = () => lmsFormOpen($('lmsCampForm'));
+$('lmsCampCancel').onclick = () => { $('lmsCampForm').hidden = true; };
+$('lmsCampForm').onsubmit = async (e) => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const id = f.id; delete f.id;
+  if (await lmsSave('campaigns', id ? 'update' : 'add', id ? { id, ...f } : { ...f, status: 'draft' })) e.target.hidden = true;
+};
+$('lmsCamps').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return; const id = b.closest('[data-id]').dataset.id, x = lms.campaigns.find((y) => y.id === id);
+  if (b.dataset.act === 'ok') { const blanks = lmsBlanks(x); if (blanks.length) return showErr(`아직 채우지 않은 칸이 있어요: ${blanks.join(' ')}`); lmsSave('campaigns', 'update', { id, status: 'approved' }); }
+  if (b.dataset.act === 'send') lmsSend(b, 'campaign', id);
+  if (b.dataset.act === 'test') { const to = $('lmsTestTo').value.trim(); if (!to) { $('lmsMailSet').open = true; $('lmsTestTo').focus(); return showErr('발송 설정 아래에 테스트 받을 주소를 넣어 주세요'); } lmsTest(to, id); }
+  if (b.dataset.act === 'edit') { lmsFormOpen($('lmsCampForm'), x); $('lmsCampForm').hidden = false; $('lmsCampForm').scrollIntoView({ block: 'nearest' }); }
+  if (b.dataset.act === 'del') { if (b.dataset.sure) lmsSave('campaigns', 'remove', { id }); else { b.dataset.sure = '1'; b.textContent = '정말 삭제'; setTimeout(() => { delete b.dataset.sure; b.textContent = '삭제'; }, 3000); } }
+});
+$('lmsCampAsk').onclick = () => askAna(`[LMS] CEO 바이브코딩 과정(10회 × 3시간, Zoom) 홍보 메일 초안을 써 주세요.
+PRD GET ${api2('/api/prd')}, 지금까지의 캠페인과 신청 현황 GET ${api2('/api/lms')}를 읽고, 받는 사람이 CEO라는 점을 살려 제목 2~3개 후보와 본문 하나를 써 주세요. 일정·가격 등 모르는 내용은 먼저 물어 주세요.
+초안은 POST ${api2('/api/lms')} {"kind":"campaigns","action":"add","subject":"…","body":"…","audience":"all","status":"draft"}로 저장하고, 발송은 하지 마세요(강사 승인 후).`);
 
 /* ---- 요청 (에이전트 → 사용자) ----
    에이전트가 이 시스템을 더 잘 운용하려고 사용자에게 부탁하는 것. 답은 채팅으로 에이전트에게 전달된다. */
@@ -1767,6 +2093,7 @@ $('evoAnalyze').onclick = () => askEvolveAgent($('evoAnalyze'));
    [data-subsec]는 그 갈래의 내용. */
 const STATUS_TABS = [['wait', 'Waiting'], ['doing', 'In progress'], ['done', 'Done']];
 var SUBTABS = {
+  work: [['people', '신청 현황'], ['sessions', '회차'], ['promo', '홍보']],
   requests: STATUS_TABS,
   evolve: STATUS_TABS,
   prd: [['current', 'Current'], ['history', 'History']],
@@ -1794,7 +2121,7 @@ function kGraphFit() { const g = $('kGraph'); if (g && !g.hidden && g.clientWidt
 function setSubCount(v, k, n) { if (!SUBTABS) return; const c = (subCounts[v] ||= {}); if (c[k] === n) return; c[k] = n; renderSubtabs(v); }
 function openSub(v, k) { subSel[v] = k; try { localStorage.setItem('ana-subtabs', JSON.stringify(subSel)); } catch {} renderSubtabs(v); }
 // 상태 하위 탭을 바꾸면 그 목록을 다시 그린다
-const RENDER_SUB = { requests: () => renderRequestsAll(), evolve: () => renderEvolve(), update: () => renderUpdates() };
+const RENDER_SUB = { work: () => { refreshLms(); if (curSub('work') === 'promo') refreshMailSet(); }, requests: () => renderRequestsAll(), evolve: () => renderEvolve(), update: () => renderUpdates() };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.subtabs button[data-k]'); if (!b) return;
   const v = b.closest('.subtabs').dataset.sub; openSub(v, b.dataset.k);
@@ -2505,7 +2832,7 @@ function logEvent(action, target) {
   if (action === 'tab.view' && now - (logSeen.get(k) || 0) < 60000) return;
   logSeen.set(k, now); post('/api/activity', { action, target: String(target) }).catch(() => {});
 }
-const REFRESH_TAB = { work: () => renderWork(), knowledge: () => { refreshKnowledge(); refreshDocs(); }, requests: () => refreshRequests(), evolve: () => refreshEvolve(), prd: () => refreshPrd(), update: () => refreshUpdates(), system: () => refreshSystem() };
+const REFRESH_TAB = { work: () => { renderWork(); refreshLms(); if (curSub('work') === 'promo') refreshMailSet(); }, knowledge: () => { refreshKnowledge(); refreshDocs(); }, requests: () => refreshRequests(), evolve: () => refreshEvolve(), prd: () => refreshPrd(), update: () => refreshUpdates(), system: () => refreshSystem() };
 // 탭 선택은 click()이 아니라 이 함수로 — 클릭 처리 중인 버튼에 다시 click()을 부르면 브라우저가 무시한다
 function selectTab(b) {
   if (!b) b = document.querySelector('.topnav .tab[data-view="work"]');
@@ -3571,7 +3898,7 @@ function connect() {
       case 'status': if ('dialog' in d && health) health.dialog = d.dialog; sessionAlive = d.session; busy = d.busy; $('typTx').textContent = d.spin || 'Working…'; if (d.resync !== undefined) screenResync = !!d.resync; renderStatus(); updateEmpty(); reconcile(); break;
       case 'draft': renderDraft(d.draft); break;
       case 'proposal': proposals.set(d.proposal.id, d.proposal); refreshPropCards(); renderApprovals(); break;
-      case 'data': if (d.version !== dataVersion) refreshData(); if ($('knowledgeView').classList.contains('on')) refreshKnowledge(); break;   // 업무 항목도 Knowledge 그래프에 보인다
+      case 'data': if (d.version !== dataVersion) refreshData(); if ($('workView').classList.contains('on')) refreshLms(); if ($('knowledgeView').classList.contains('on')) refreshKnowledge(); break;   // 업무 항목도 Knowledge 그래프에 보인다
       // 다이얼로그 열림/닫힘은 스트림으로 즉시 반영(health 폴은 백그라운드 탭에서 멈춘다)
       case 'dialog': if (health) health.dialog = !!d.dialog; if (!dialogBusy) { dialogInfo = d.dialog; renderStatus(); } break;
       // 같은 사람이 다른 탭·기기에서 세션을 바꿨다 → 이 탭도 따라간다

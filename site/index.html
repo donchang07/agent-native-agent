@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI4CEO · CEO를 위한 AI 바이브 코딩 스쿨</title>
+<meta name="description" content="코딩을 몰라도, Claude Code에게 말로 지시해서 우리 회사 업무 앱을 직접 만드는 10주 과정. 19기 2027년 1월 6일(수) 개강.">
+<meta property="og:title" content="AI4CEO · CEO를 위한 AI 바이브 코딩 스쿨 19기">
+<meta property="og:description" content="대표님이 직접 만드는 AI 업무 시스템. 10주 · 30시간 · 매주 수요일 오후 6시 Zoom. 2027년 1월 6일 개강.">
+<meta property="og:image" content="img/chang-dongin.jpg">
+<meta name="theme-color" content="#0B1B33">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --ink: #0B1B33; --ink-2: #33415C; --ink-3: #66728A; --line: #E3E7EE; --bg: #FFFFFF; --bg-2: #F5F7FA;
+  --navy: #0B1B33; --accent: #E8462F; --accent-2: #FF7A59; --accent-weak: #FFF0EC; --ok: #12805C;
+  --r: 18px; --r-sm: 12px; --max: 1120px;
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 16px; line-height: 1.65; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { max-width: var(--max); margin: 0 auto; padding-inline: clamp(18px, 5vw, 40px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px; border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 8px 24px -10px rgba(232, 70, 47, .7); }
+.btn.primary:hover { background: #D63B25; }
+.btn.ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.btn.ghost:hover { background: rgba(255, 255, 255, .18); }
+.btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.line:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+
+/* 상단 바 */
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(11, 27, 51, .92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); padding-top: env(safe-area-inset-top, 0px); }
+.nav .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-weight: 900; font-size: 19px; letter-spacing: -0.02em; }
+.logo i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent); font-style: normal; font-size: 13px; }
+.nav .links { display: flex; gap: 4px; margin-left: auto; }
+.nav .links a { color: rgba(255, 255, 255, .78); text-decoration: none; font-weight: 700; font-size: 14.5px; padding: 8px 10px; border-radius: 8px; }
+.nav .links a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.nav .links a.admin { margin-left: 6px; color: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.nav .btn { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+@media (max-width: 860px) { .nav .links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* 첫 화면 */
+.hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(1200px 520px at 85% -10%, rgba(232, 70, 47, .38), transparent 60%), radial-gradient(900px 600px at -10% 110%, rgba(56, 120, 255, .28), transparent 60%), var(--navy); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 48px; align-items: center; padding-block: clamp(56px, 9vw, 112px) clamp(56px, 8vw, 96px); }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font-weight: 800; font-size: 14px; }
+.badge b { width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2); box-shadow: 0 0 0 4px rgba(255, 122, 89, .25); }
+.hero h1 { margin: 22px 0 18px; font-size: clamp(36px, 6vw, 64px); line-height: 1.16; letter-spacing: -0.045em; font-weight: 900; }
+.hero h1 em { font-style: normal; color: var(--accent-2); }
+.hero .lead { margin: 0 0 32px; font-size: clamp(17px, 2vw, 20px); color: rgba(255, 255, 255, .82); max-width: 34em; }
+.hero .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 44px; border-radius: var(--r); overflow: hidden; background: rgba(255, 255, 255, .14); }
+.facts div { padding: 16px 18px; background: rgba(11, 27, 51, .55); }
+.facts b { display: block; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; }
+.facts span { font-size: 13.5px; color: rgba(255, 255, 255, .68); font-weight: 600; }
+.hero-card { position: relative; border-radius: 24px; overflow: hidden; background: #fff; color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6); }
+.hero-card img { width: 100%; aspect-ratio: 497 / 420; object-fit: cover; object-position: center 20%; }
+.hero-card .cap { padding: 16px 20px 18px; }
+.hero-card .cap b { font-size: 18px; font-weight: 900; }
+.hero-card .cap span { display: block; font-size: 13.5px; color: var(--ink-3); font-weight: 600; line-height: 1.5; margin-top: 2px; }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero-card { max-width: 420px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 공통 섹션 */
+section.s { padding-block: clamp(64px, 9vw, 112px); }
+section.s.alt { background: var(--bg-2); }
+.eyebrow { color: var(--accent); font-weight: 900; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.s h2 { margin: 10px 0 14px; font-size: clamp(28px, 4vw, 42px); line-height: 1.25; letter-spacing: -0.04em; font-weight: 900; }
+.s .sub { margin: 0 0 40px; color: var(--ink-2); font-size: clamp(16px, 1.8vw, 18px); max-width: 44em; }
+
+/* 왜 */
+.why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.quote { margin: 0; padding: 28px 30px; border-radius: var(--r); background: var(--navy); color: #fff; font-size: clamp(19px, 2.2vw, 23px); font-weight: 800; line-height: 1.55; letter-spacing: -0.02em; }
+.quote small { display: block; margin-top: 14px; font-size: 14.5px; font-weight: 600; color: rgba(255, 255, 255, .7); letter-spacing: 0; line-height: 1.6; }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.goals li { display: flex; gap: 14px; align-items: flex-start; }
+.goals li i { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-weak); color: var(--accent); font-style: normal; font-weight: 900; font-size: 14px; margin-top: 1px; }
+.goals b { display: block; font-size: 17px; }
+.goals span { color: var(--ink-2); font-size: 15px; }
+@media (max-width: 820px) { .why { grid-template-columns: minmax(0, 1fr); } }
+
+/* 대상 */
+.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.who div { padding: 22px 20px; border-radius: var(--r); background: #fff; box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); }
+.who .em { font-size: 26px; line-height: 1; }
+.who p { margin: 12px 0 0; font-weight: 700; font-size: 16px; line-height: 1.5; }
+
+/* 커리큘럼 */
+.weeks { display: grid; gap: 10px; }
+.week { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; padding: 20px 22px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.week .no { font-weight: 900; font-size: 15px; color: var(--accent); }
+.week .no span { display: block; color: var(--ink-3); font-weight: 700; font-size: 13.5px; margin-top: 2px; }
+.week h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.02em; }
+.week p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.week .lab { margin-top: 8px; font-size: 14px; color: var(--ink); background: var(--bg-2); border-radius: 10px; padding: 8px 12px; }
+.week .lab b { color: var(--ok); margin-right: 6px; }
+@media (max-width: 560px) { .week { grid-template-columns: minmax(0, 1fr); gap: 6px; } .week .no span { display: inline; margin-left: 6px; } }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.stack span { padding: 7px 13px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); font-weight: 700; font-size: 14px; color: var(--ink-2); }
+.note { margin-top: 14px; font-size: 13.5px; color: var(--ink-3); }
+
+/* 강사 */
+.teacher { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(28px, 5vw, 56px); align-items: start; }
+.teacher .photo { border-radius: 22px; overflow: hidden; background: var(--bg-2); }
+.teacher .photo img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; object-position: center 15%; }
+.teacher h3 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+.teacher .role { color: var(--ink-2); font-weight: 700; margin: 4px 0 18px; }
+.teacher .msg { font-size: 16.5px; color: var(--ink); margin: 0 0 22px; }
+.cv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.cv h4 { margin: 0 0 8px; font-size: 14px; color: var(--accent); letter-spacing: .04em; }
+.cv ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; line-height: 1.75; }
+@media (max-width: 820px) { .teacher { grid-template-columns: minmax(0, 1fr); } .teacher .photo { max-width: 320px; } }
+@media (max-width: 520px) { .cv { grid-template-columns: minmax(0, 1fr); } }
+
+/* 후기 */
+.reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.review { margin: 0; padding: 26px 24px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 16px; }
+.review blockquote { margin: 0; font-size: 16px; line-height: 1.7; color: var(--ink); }
+.review blockquote::before { content: '“'; display: block; font-size: 44px; line-height: .6; color: var(--accent); font-weight: 900; margin-bottom: 8px; }
+.review figcaption { margin-top: auto; font-weight: 800; font-size: 14.5px; color: var(--ink-2); }
+
+/* 수강 안내 */
+.apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.panel { padding: 28px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.panel h3 { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.02em; }
+.panel dl { margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px 14px; font-size: 15.5px; }
+.panel dt { color: var(--ink-3); font-weight: 700; }
+.panel dd { margin: 0; font-weight: 600; }
+.price { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 18px; }
+.price b { font-size: 40px; font-weight: 900; letter-spacing: -0.04em; }
+.price span { color: var(--ink-3); font-weight: 700; }
+.pay { display: grid; gap: 10px; margin-bottom: 18px; }
+.pay div { padding: 14px 16px; border-radius: var(--r-sm); background: var(--bg-2); font-size: 15px; }
+.pay b { display: block; margin-bottom: 2px; }
+.pay code { font-family: inherit; font-weight: 800; color: var(--ink); }
+.steps { counter-reset: st; list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
+.steps li { counter-increment: st; display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+.steps li::before { content: counter(st); flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 900; margin-top: 1px; }
+.apply .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.contact { margin-top: 14px; font-size: 14.5px; color: var(--ink-2); }
+.contact b { color: var(--ink); }
+@media (max-width: 820px) { .apply { grid-template-columns: minmax(0, 1fr); } }
+
+/* 자주 묻는 질문 */
+.faq { display: grid; gap: 10px; max-width: 820px; }
+.faq details { border-radius: var(--r-sm); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 20px; font-weight: 800; font-size: 16.5px; display: flex; gap: 12px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; margin-left: auto; font-size: 22px; font-weight: 500; color: var(--ink-3); }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); font-size: 15.5px; }
+
+/* 기업 교육 띠 */
+.band { border-radius: 24px; padding: clamp(28px, 5vw, 48px); background: var(--navy); color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+.band h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 32px); letter-spacing: -0.03em; }
+.band p { margin: 0; color: rgba(255, 255, 255, .78); }
+@media (max-width: 760px) { .band { grid-template-columns: minmax(0, 1fr); } }
+
+footer { padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); background: #07111F; color: rgba(255, 255, 255, .62); font-size: 14px; }
+footer .wrap { display: flex; gap: 16px 32px; flex-wrap: wrap; justify-content: space-between; }
+footer b { color: #fff; }
+
+/* 휴대폰: 아래에 늘 보이는 신청 버튼 */
+.mcta { display: none; }
+@media (max-width: 640px) {
+  .mcta { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; }
+  .mcta .btn { flex: 1; }
+  footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="AI4CEO 처음으로"><i>AI</i>AI4CEO</a>
+    <nav class="links" aria-label="페이지 안 메뉴">
+      <a href="#why">과정 소개</a><a href="#curriculum">커리큘럼</a><a href="#teacher">강사</a><a href="#reviews">수강 후기</a><a href="#apply">수강 안내</a><a href="#faq">FAQ</a><a href="/admin" class="admin">Admin</a>
+    </nav>
+    <a class="btn primary" href="#apply">19기 신청하기</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge"><b></b>19기 모집 중 · 2027년 1월 6일(수) 개강</span>
+        <h1>대표님이 직접 만드는<br><em>AI 업무 시스템</em></h1>
+        <p class="lead">CEO를 위한 AI 바이브 코딩 스쿨. 코딩을 몰라도 Claude Code에게 말로 지시해서 우리 회사 업무 앱을 직접 만들어 보는 10주 과정입니다. 자동화를 넘어 예측·시뮬레이션·최적화로 의사결정을 돕는 시스템까지 만듭니다.</p>
+        <div class="cta">
+          <a class="btn primary" href="#apply">19기 신청하기</a>
+          <a class="btn ghost" href="#curriculum">10주 커리큘럼 보기</a>
+        </div>
+        <div class="facts">
+          <div><b>10주 · 30시간</b><span>회당 3시간</span></div>
+          <div><b>매주 수 오후 6시</b><span>100% Zoom 실시간</span></div>
+          <div><b>220만 원</b><span>VAT 포함</span></div>
+          <div><b>코딩 경험 0</b><span>문과 출신도 OK</span></div>
+        </div>
+      </div>
+      <figure class="hero-card" style="margin:0">
+        <img src="img/chang-dongin.jpg" alt="강사 장동인 박사" width="497" height="471">
+        <figcaption class="cap"><b>장동인 박사</b><span>KAIST 김재철 AI 대학원 책임교수<br>AIBB LAB 대표</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s" id="why">
+    <div class="wrap">
+      <div class="eyebrow">Why</div>
+      <h2>AI가 코딩을 해 주는 시대,<br>왜 CEO가 코딩을 배워야 할까요?</h2>
+      <p class="sub">직접 해 보면 압니다. AI가 모든 것을 해 주지는 않고, 코딩을 알아야 AI를 제대로 쓰고 우리 회사에 들여올 수 있습니다.</p>
+      <div class="why">
+        <p class="quote">"이 과정의 목적은 CEO가 프로그램을 개발하는 것이 아니라, AI 코딩을 하면서 디지털 비즈니스의 핵심을 이해하고 문제를 해결하는 것입니다."<small>바이브 코딩을 배우며 AI의 핵심을 이해하고, AI 도입을 위해 무엇을 준비하고, 팀을 어떻게 구성하고 운영하며, ROI를 어떻게 만드는지 배웁니다.</small></p>
+        <ul class="goals">
+          <li><i>1</i><div><b>비즈니스와 연결</b><span>AI 코딩을 배우다 보면 비즈니스와 어떻게 연결되는지 자연스럽게 알게 됩니다.</span></div></li>
+          <li><i>2</i><div><b>우리 회사에 필요한 것</b><span>예제를 풀다 보면 어떤 점이 우리 회사에 필요한지 보입니다.</span></div></li>
+          <li><i>3</i><div><b>AI의 장점과 한계</b><span>AI를 어디에 적용할 수 있는지, 장점과 단점이 무엇인지 바로 알게 됩니다.</span></div></li>
+          <li><i>4</i><div><b>AI 전반에 대한 이해</b><span>코딩을 통해 AI의 전반적인 기술을 깊이 이해하게 됩니다.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="who">
+    <div class="wrap">
+      <div class="eyebrow">For you</div>
+      <h2>이런 분께 권합니다</h2>
+      <p class="sub">CEO를 이름에 넣은 이유는 CEO도 편하게 이해할 수 있을 만큼 쉽게 가르친다는 뜻입니다. 임원과 실무자도 함께 들을 수 있습니다.</p>
+      <div class="who">
+        <div><span class="em">🧭</span><p>코딩을 한 번도 안 해 봤지만, AI와 LLM을 제대로 이해하고 싶은 분</p></div>
+        <div><span class="em">📚</span><p>완전히 문과 출신이라 수학·전산과는 거리가 먼 분</p></div>
+        <div><span class="em">🏆</span><p>다른 CEO·임원과 차별화된 경쟁력을 갖고 싶은 분</p></div>
+        <div><span class="em">🏢</span><p>조직을 이끌며 AI를 확실히 이해하고 도입하고 싶은 임원</p></div>
+        <div><span class="em">💡</span><p>CEO는 아니지만, AI를 꼭 이해하고 싶은 분</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="curriculum">
+    <div class="wrap">
+      <div class="eyebrow">Curriculum</div>
+      <h2>10주 동안 직접 만드는 것</h2>
+      <p class="sub">매주 수요일 오후 6시, Zoom으로 3시간씩. 매 회차마다 우리 회사 업무에 바로 써 볼 결과물을 하나씩 만듭니다.</p>
+      <div class="weeks">
+        <article class="week"><div class="no">1주차<span>1/6 (수)</span></div><div><h3>바이브코딩 시작 · 첫 홈페이지</h3><p>바이브코딩 환경과 하네스 엔지니어링을 이해하고, Claude Code Desktop과 bkit을 설치해 첫 코딩을 합니다.</p><div class="lab"><b>실습</b>localhost로 회사·개인 홈페이지 만들기</div></div></article>
+        <article class="week"><div class="no">2주차<span>1/13 (수)</span></div><div><h3>PRD로 업무 앱 만들기</h3><p>PRD(기획서) 쓰는 법을 익히고, bkit으로 PRD와 결합한 앱을 만듭니다.</p><div class="lab"><b>실습</b>회사 업무 하나를 골라 PRD를 쓰고 localhost에서 검증하기</div></div></article>
+        <article class="week"><div class="no">3주차<span>1/20 (수)</span></div><div><h3>GitHub · Vercel · Supabase 배포</h3><p>GitHub, Vercel, Supabase로 앱을 만들고 .env 파일 사용법을 익힙니다.</p><div class="lab"><b>실습</b>앞의 두 앱을 여러 명이 쓰는 URL 서비스로 바꾸고 GitHub에 올리기</div></div></article>
+        <article class="week"><div class="no">4주차<span>1/27 (수)</span></div><div><h3>Claude Design · 모바일 웹앱</h3><p>Vercel·Supabase와 Claude Design으로 웹 UI를 만들어 앱을 완성하고, 모바일 웹앱을 만듭니다.</p><div class="lab"><b>실습</b>승인·반려·수정·판단 근거를 남기는 Human-in-the-loop 업무 화면 완성</div></div></article>
+        <article class="week"><div class="no">5주차<span>2/3 (수)</span></div><div><h3>Playwright 테스트 자동화</h3><p>Playwright로 테스트를 자동화합니다.</p><div class="lab"><b>실습</b>내 홈페이지와 업무 앱을 테스트하는 스크립트 만들어 실행하기</div></div></article>
+        <article class="week"><div class="no">6주차<span>2/10 (수)</span></div><div><h3>로컬 LLM · Ollama 연동</h3><p>인터넷 없이 PC에서 Ollama로 Qwen·Llama·Gemma 같은 오픈소스 LLM을 돌리고 Claude Code와 연결합니다.</p><div class="lab"><b>실습</b>자사 업무에 적용하기 (GPU가 없으면 클라우드로)</div></div></article>
+        <article class="week"><div class="no">7주차<span>2/17 (수)</span></div><div><h3>스마트폰 원격 바이브코딩</h3><p>PC에 원격으로 연결해 스마트폰으로 언제 어디서나 바이브코딩합니다.</p><div class="lab"><b>실습</b>settings.json을 만들고 스마트폰에서 Claude Code에게 지시하기</div></div></article>
+        <article class="week"><div class="no">8주차<span>2/24 (수)</span></div><div><h3>RAG · 회사 문서 질의응답</h3><p>LangChain과 Vector DB로 내 PDF를 질의응답하는 RAG 앱을 Claude Code로 만듭니다.</p><div class="lab"><b>실습</b>권한과 출처를 지키는 회사 문서 검색, Hermes Agent에 제한된 업무 맡기기</div></div></article>
+        <article class="week"><div class="no">9주차<span>3/3 (수)</span></div><div><h3>온톨로지 · 시뮬레이션 · 최적화</h3><p>의사결정을 위한 온톨로지로 팔란티어 같은 기능을 내 앱에서 구현합니다.</p><div class="lab"><b>실습</b>내 회사 업무 PRD에 시뮬레이션과 최적화 기능 넣기</div></div></article>
+        <article class="week"><div class="no">10주차<span>3/10 (수)</span></div><div><h3>Hermes Agent 개인 비서 · 종합 프로젝트</h3><p>Hermes Agent로 업무를 자동화하고, 우리 회사 적용 방안을 정리해 종합 프로젝트를 완성합니다.</p><div class="lab"><b>실습</b>업무·이메일·문자·연락처를 연결한 나만의 AI 비서 만들기</div></div></article>
+      </div>
+      <div class="stack" aria-label="배우는 도구">
+        <span>Claude Code</span><span>Claude Design</span><span>bkit</span><span>PRD</span><span>GitHub</span><span>Vercel</span><span>Supabase</span><span>Playwright</span><span>Ollama</span><span>Qwen · Llama · Gemma</span><span>LangChain</span><span>Vector DB · RAG</span><span>온톨로지</span><span>Hermes Agent</span>
+      </div>
+      <p class="note">일정과 내용은 진행 상황에 따라 일부 조정될 수 있습니다. 진도가 어려운 분을 위한 오프라인 보충 수업도 있습니다(횟수·장소 추후 안내).</p>
+    </div>
+  </section>
+
+  <section class="s alt" id="teacher">
+    <div class="wrap">
+      <div class="eyebrow">Instructor</div>
+      <h2>강사 소개</h2>
+      <div class="teacher">
+        <div class="photo"><img src="img/chang-dongin.jpg" alt="장동인 박사" width="497" height="471" loading="lazy"></div>
+        <div>
+          <h3>장동인 박사</h3>
+          <p class="role">KAIST 김재철 AI 대학원 책임교수 · AIBB LAB 대표 · 컴퓨터공학 석사, 경영학 박사</p>
+          <p class="msg">기업 임원이 코딩을 이해하는 것이 비즈니스와 조직의 성공에 중요한 요소라고 믿고 이 강의를 준비했습니다. 임원부터 코딩과 친숙해져서 AI의 개념을 분명히 하고, 비즈니스에 성공적으로 도입하기를 바랍니다.</p>
+          <div class="cv">
+            <div><h4>경력</h4><ul>
+              <li>현) KAIST 김재철 AI 대학원 책임교수 (CAIO 과정 담당)</li>
+              <li>현) AIBB LAB 대표</li>
+              <li>현) 빅데이터 전문가 협의회 의장</li>
+              <li>문화체육관광부 빅데이터 자문위원장</li>
+              <li>한국 테라데이타 부사장 · SAS Korea 부사장</li>
+              <li>Deloitte Consulting 전무 · Ernst &amp; Young 컨설팅 본부장</li>
+              <li>Siebel Korea 초대 지사장 · Oracle HQ Senior Principal Consultant</li>
+            </ul></div>
+            <div><h4>학력 · 자격 · 저서</h4><ul>
+              <li>서울과학종합대학원 경영학 박사 (Big Data)</li>
+              <li>University of Southern California 컴퓨터공학 석사</li>
+              <li>서울대 원자핵공학과 졸업</li>
+              <li>Google TensorFlow Developer Certificate (2020)</li>
+              <li>『AI로 일하는 기술』 『빅데이터로 일하는 기술』 『IT 전문가로 사는 법』 외</li>
+            </ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="reviews">
+    <div class="wrap">
+      <div class="eyebrow">Reviews</div>
+      <h2>먼저 들은 분들의 이야기</h2>
+      <p class="sub">CEO, 임원, 실무자까지 다양한 분들이 이 과정을 거쳐 갔습니다.</p>
+      <div class="reviews">
+        <figure class="review"><blockquote>시중의 다양한 강의는 대부분 개론이거나 성공 사례였습니다. 이 과정은 AI가 어떻게 만들어지고 작동하는지 그 실체를 볼 수 있어 답답함이 해소됐습니다. 비즈니스 관점에서 AI를 객관적이고 냉정하게 바라볼 수 있게 되었습니다.</blockquote><figcaption>(주)모빅랩 CSO 한기덕</figcaption></figure>
+        <figure class="review"><blockquote>전문 개발자가 아닌, 매니지먼트와 사업의 방향을 결정하는 수강생을 위한 수업답게 AI의 전반적인 개념과 흐름을 너무나 쉬운 언어로 설명해 주셨습니다.</blockquote><figcaption>엔비디아 상무 이OO</figcaption></figure>
+        <figure class="review"><blockquote>강의를 들으며 AI가 우리 회사에 어떻게 적용될 수 있는지 명확히 알게 되었습니다. 다양한 산업의 CEO들과 네트워크를 만들 수 있었던 것도 큰 자산입니다.</blockquote><figcaption>지피티코리아 송제성 팀장</figcaption></figure>
+        <figure class="review"><blockquote>전 과정의 강의 자료와 녹화를 받을 수 있어서, 부족하면 언제든 다시 복습할 수 있다는 점이 정말 감사했습니다. 나의 AI 근육을 키우는 최고의 시간이었습니다.</blockquote><figcaption>S교육기관 책임 이OO</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="apply">
+    <div class="wrap">
+      <div class="eyebrow">Apply</div>
+      <h2>19기 수강 안내</h2>
+      <p class="sub">2027년 1월 6일(수) 오후 6시, Zoom으로 시작합니다.</p>
+      <div class="apply">
+        <div class="panel">
+          <h3>과정 개요</h3>
+          <dl>
+            <dt>일정</dt><dd>2027. 1. 6 (수) ~ 3. 10 (수)<br>매주 수요일 오후 6시~9시 · 10회</dd>
+            <dt>시간</dt><dd>총 30시간 (회당 3시간)</dd>
+            <dt>방식</dt><dd>100% Zoom 실시간 수업<br>녹화 영상 다시 보기 · 회차별 요약 메일</dd>
+            <dt>준비물</dt><dd>메모리 16GB 이상 노트북<br>(GPU가 있으면 더 좋습니다)</dd>
+            <dt>사전 지식</dt><dd>필요 없습니다</dd>
+            <dt>강사</dt><dd>장동인 박사</dd>
+          </dl>
+        </div>
+        <div class="panel">
+          <h3>수강료와 신청</h3>
+          <div class="price"><b>220만 원</b><span>VAT 포함 · 개인·기업 동일</span></div>
+          <div class="pay">
+            <div><b>계좌이체</b>신한은행 <code>140-012-546787</code><br>예금주 에이아이비비랩 주식회사<br><small>기업은 세금계산서, 개인은 현금영수증을 발행해 드립니다.</small></div>
+            <div><b>카드결제</b>네이버 스마트스토어에서 결제 (세금계산서 직접 발행 가능)<br><small>결제 후 "배송완료"가 뜨면 "구매확정"을 눌러 주세요.</small></div>
+          </div>
+          <ol class="steps">
+            <li>계좌이체 또는 네이버 스토어로 결제합니다.</li>
+            <li>이름·회사·연락처를 적어 donchang0725@naver.com 으로 메일을 보냅니다. 세금계산서가 필요하면 사업자등록증을 함께 보내 주세요.</li>
+            <li>확인 메일과 Zoom 안내를 받으면 신청 완료입니다.</li>
+          </ol>
+          <div class="acts">
+            <a class="btn primary" href="mailto:donchang0725@naver.com?subject=%5B19%EA%B8%B0%20%EC%8B%A0%EC%B2%AD%5D%20CEO%EB%A5%BC%20%EC%9C%84%ED%95%9C%20AI%20%EB%B0%94%EC%9D%B4%EB%B8%8C%20%EC%BD%94%EB%94%A9%20%EC%8A%A4%EC%BF%A8&amp;body=%EC%9D%B4%EB%A6%84%3A%0A%ED%9A%8C%EC%82%AC%20%C2%B7%20%EC%A7%81%ED%95%A8%3A%0A%EC%97%B0%EB%9D%BD%EC%B2%98%3A%0A%EA%B2%B0%EC%A0%9C%20%EB%B0%A9%EB%B2%95(%EA%B3%84%EC%A2%8C%EC%9D%B4%EC%B2%B4%20%2F%20%EB%84%A4%EC%9D%B4%EB%B2%84%20%EC%8A%A4%ED%86%A0%EC%96%B4)%3A%0A%EC%84%B8%EA%B8%88%EA%B3%84%EC%82%B0%EC%84%9C%20%ED%95%84%EC%9A%94%20%EC%97%AC%EB%B6%80%3A%0A">메일로 신청하기</a>
+            <a class="btn line" href="https://smartstore.naver.com/aibblab" target="_blank" rel="noopener">네이버 스토어 카드결제</a>
+          </div>
+          <p class="contact">문의 <b>AIBB LAB 장동인</b> · 010-5259-9509 · donchang0725@naver.com</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="faq">
+    <div class="wrap">
+      <div class="eyebrow">FAQ</div>
+      <h2>자주 묻는 질문</h2>
+      <div class="faq">
+        <details><summary>컴퓨터 언어에 대한 기본 지식이 필요한가요?</summary><p>전혀 필요 없습니다. Claude Code로 AI 코딩하는 방법을 처음부터 알려 드립니다.</p></details>
+        <details><summary>꼭 기업의 CEO나 임원만 들어야 하나요?</summary><p>가장 큰 효과를 보는 분은 CEO와 임원이지만, 실무자가 들어도 좋은 내용입니다. 오히려 임원들과 함께 들으며 어려운 상황에서 기업을 이끄는 리더들의 모습을 보고 공감할 수 있는 좋은 기회가 됩니다.</p></details>
+        <details><summary>수업은 어떻게 진행되나요?</summary><p>모든 수업은 매주 수요일 오후 6시에 Zoom으로 진행합니다. 녹화 영상으로 다시 볼 수 있고, 회차마다 요약을 메일로 보내 드립니다. 진도와 이해도를 확인해 어려운 분을 위한 오프라인 보충 수업도 합니다(횟수·장소 추후 안내).</p></details>
+        <details><summary>어떤 노트북이 필요한가요?</summary><p>Qwen, Llama, Gemma, Exaone, DeepSeek 같은 오픈소스 LLM을 직접 내려받아 써 보기 때문에 메모리 16GB 이상이 필요합니다. GPU가 있는 노트북이면 더 좋습니다.</p></details>
+        <details><summary>KAIST AI 대학원 CAIO 과정과는 어떤 관계인가요?</summary><p>이 과정은 장동인 박사가 직접 가르치는 AIBB LAB의 과정으로, 수강 신청도 AIBB LAB에 합니다. KAIST CAIO 과정은 KAIST AI 대학원의 공식 과정이며 신청은 KAIST AI 대학원에 합니다. 이 과정은 CAIO 과정의 실습을 보충하는 성격이 있어, 함께 들으면 CAIO 과정의 강의를 훨씬 잘 이해할 수 있습니다. 꼭 둘 다 들어야 하는 것은 아닙니다.</p></details>
+        <details><summary>세금계산서나 현금영수증을 받을 수 있나요?</summary><p>계좌이체는 사업자등록증을 메일로 보내 주시면 세금계산서를, 개인은 현금영수증을 발행해 드립니다. 네이버 스토어에서 카드로 결제하신 분은 스토어에서 세금계산서를 직접 발행할 수 있습니다.</p></details>
+        <details><summary>개별 질문이나 AX 컨설팅도 가능한가요?</summary><p>강의 내용에 대한 질문, 기업의 AI 도입에 따른 다양한 이슈에 대한 질의응답과 개별 지도, AX 컨설팅도 요청하실 수 있습니다.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>기업 맞춤 단체 교육도 가능합니다</h2>
+          <p>각 기업의 산업과 제품에 맞게 내용·기간·온오프라인을 바꿀 수 있고, 많은 인원을 위한 실습 조교도 준비되어 있습니다. 업무에 맞춘 프로세스 디자인 컨설팅도 가능합니다.</p>
+        </div>
+        <a class="btn primary" href="mailto:donchang0725@naver.com?subject=%5B%EA%B8%B0%EC%97%85%20%EA%B5%90%EC%9C%A1%20%EB%AC%B8%EC%9D%98%5D%20AI%20%EB%B0%94%EC%9D%B4%EB%B8%8C%20%EC%BD%94%EB%94%A9">기업 교육 문의</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>AI4CEO</b> · CEO를 위한 AI 바이브 코딩 스쿨<br>AIBB LAB (에이아이비비랩 주식회사) · 대표 장동인</div>
+    <div>문의 010-5259-9509 · donchang0725@naver.com<br>© 2026 AIBB LAB · <a href="/admin">Admin</a></div>
+  </div>
+</footer>
+
+<div class="mcta"><a class="btn primary" href="#apply">19기 신청하기 · 1/6 개강</a></div>
+</body>
+</html>
